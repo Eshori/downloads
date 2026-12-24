@@ -59,6 +59,21 @@ async def main():
     output_dir.mkdir(parents=True, exist_ok=True)
 
     async with TelegramClient(StringSession(session), int(api_id), api_hash) as client:
+        if isinstance(entity, PeerChannel):
+            # Resolve private /c/ links through the signed-in account's dialogs.
+            dialogs = await client.get_dialogs()
+            resolved = next(
+                (dialog.entity for dialog in dialogs
+                 if getattr(dialog.entity, "id", None) == entity.channel_id),
+                None,
+            )
+            if resolved is None:
+                raise RuntimeError(
+                    "Could not find that private channel in this Telegram account's dialogs. "
+                    "Confirm the account is a member and has opened the channel."
+                )
+            entity = resolved
+
         message = await client.get_messages(entity, ids=message_id)
         if not message:
             raise RuntimeError("Telegram message was not found or is not accessible to this account.")
