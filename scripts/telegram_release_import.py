@@ -80,8 +80,7 @@ async def main():
                 same_group = [m for m in nearby if m.grouped_id == message.grouped_id]
                 if same_group:
                     nearby = same_group
-            if nearby:
-                selected = min(nearby, key=lambda m: abs(m.id - message_id))
+                    selected = min(nearby, key=lambda m: abs(m.id - message_id))
 
         if selected is None:
             media_type = type(message.media).__name__ if message.media else "None"
